@@ -49,6 +49,9 @@ Careers Engine currently integrates the following sources:
 | --- | --- | --- |
 | SpeedyApply | Markdown tables | `MarkdownTableParser` |
 | Simplify | JSON | `JsonParser` |
+| Ashby | JSON job board API | Built into the adapter |
+| Greenhouse | JSON job board API | Built into the adapter |
+| Lever | JSON job board API | Built into the adapter |
 
 ### SpeedyApply
 
@@ -63,6 +66,32 @@ Simplify provides structured internship listings through a JSON dataset maintain
 Its adapter retrieves the dataset and passes the decoded records to `JsonParser`.
 
 Inactive or hidden listings are excluded, and records without a usable location are not admitted into the normalized job collection.
+
+### Ashby, Greenhouse, and Lever
+
+The Ashby, Greenhouse, and Lever adapters collect postings directly from company job boards hosted on those applicant tracking systems (ATS). Each adapter reads the boards for its provider from the ATS company registry, requests each board's public JSON API, and maps every posting straight into the canonical `Job` model.
+
+| Provider | Board API |
+| --- | --- |
+| Ashby | `https://api.ashbyhq.com/posting-api/job-board/{board}` |
+| Greenhouse | `https://boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true` |
+| Lever | `https://api.lever.co/v0/postings/{board}?mode=json` |
+
+Postings without a title or application URL are skipped, and Ashby postings that are not publicly listed are excluded. Missing locations are recorded as `Not specified`. The company name comes from the registry entry when available.
+
+The Ashby and Lever adapters use the employment type a posting reports (Ashby's employment type, Lever's commitment) when it matches a known type. Otherwise, and for every Greenhouse posting, the employment type is inferred from the job title.
+
+If a board request fails or returns an unexpected response, the adapter logs a warning and skips that board. The remaining boards are still collected.
+
+#### ATS company registry
+
+The registry is a generated JSON file committed to the repository at `src/careers_engine/company/ats_registry.json`. It lists each board's slug and company name, grouped by provider.
+
+`scripts/build_company_registry.py` builds the registry from the public [ats-directory](https://github.com/moonie0201/ats-directory) dataset (CC0-1.0). It keeps only the Ashby, Greenhouse, and Lever boards that the dataset marks as verified, and removes duplicates. To refresh the list of boards, run the script from the repository root and commit the updated file:
+
+```bash
+python scripts/build_company_registry.py
+```
 
 ## 2. Parsing and Normalization
 
