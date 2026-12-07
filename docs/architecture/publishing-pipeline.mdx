@@ -173,7 +173,9 @@ GitHub Actions orchestrates the publishing workflow.
 
 The workflow supports scheduled execution and manual triggering. It prepares the environment, checks out the persistent data repository, and executes `scripts/publish.py`.
 
-Publishing is scheduled twice daily at **10:10 AM and 7:10 PM IST**, with a ten-minute offset from the ingestion schedule. This reduces the chance of both workflows attempting to update the shared data repository simultaneously.
+Publishing is scheduled four times daily at **10:10 AM, 2:10 PM, 8:10 PM and 1:10 AM IST**. None of these runs coincides with an ingestion run, and the 10:10 AM run starts ten minutes after the morning ingestion run. This reduces the chance of both workflows attempting to update the shared data repository simultaneously.
+
+Each run publishes at most four opportunities to each destination, set by `MAX_PUBLISH_PER_RUN`.
 
 ```mermaid
 flowchart TD
