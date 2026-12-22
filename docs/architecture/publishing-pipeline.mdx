@@ -177,6 +177,10 @@ Publishing is scheduled four times daily at **10:10 AM, 2:10 PM, 8:10 PM and 1:1
 
 Each run publishes at most four opportunities to each destination, set by `MAX_PUBLISH_PER_RUN`.
 
+<Note>
+  These are the times GitHub Actions triggers the workflow, not guaranteed delivery times. Scheduled runs can start late or take longer to finish during periods of high GitHub Actions load or outages, so messages may reach Discord and Telegram later than listed.
+</Note>
+
 ```mermaid
 flowchart TD
     A["Scheduled or Manual Trigger"] --> B["Prepare Environment"]

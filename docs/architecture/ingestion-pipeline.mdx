@@ -171,6 +171,10 @@ The ingestion workflow supports scheduled execution and manual triggering. It ch
 
 Ingestion is scheduled twice daily at **10:00 AM and 7:00 PM IST**.
 
+<Note>
+  These are the times GitHub Actions triggers the workflow, not guaranteed completion times. Scheduled runs can start late or take longer to finish during periods of high GitHub Actions load or outages.
+</Note>
+
 ```mermaid
 flowchart TD
     A["GitHub Actions Trigger"] --> B["Prepare Environment"]
