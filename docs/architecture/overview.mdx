@@ -18,7 +18,7 @@ At a high level, the system follows this flow:
   alt="ZenYukti Careers Engine architecture overview"
 />
 
-The current implementation uses SpeedyApply and Simplify as upstream sources, with Discord and Telegram as publishing destinations.
+The current implementation uses SpeedyApply, Simplify, and public Ashby, Greenhouse, and Lever job boards as upstream sources, with Discord and Telegram as publishing destinations.
 
 ## Major Components
 
@@ -30,6 +30,7 @@ The current sources are:
 
 - **SpeedyApply** — provides internship and new-grad opportunities through Markdown files.
 - **Simplify** — provides internship listings through a JSON dataset.
+- **Ashby, Greenhouse, and Lever**: provide company job postings through each applicant tracking system's public job board API, for the boards listed in the ATS company registry.
 
 Each source is implemented behind the `BaseSource` interface so that the ingestion pipeline does not need to know the details of an individual upstream.
 
