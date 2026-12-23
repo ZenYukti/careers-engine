@@ -60,6 +60,21 @@ Each job receives a deterministic SHA-256 identifier derived from its company, r
 
 See the [Ingestion Pipeline](/architecture/ingestion-pipeline) for the complete data flow and normalization process.
 
+## Seven-day retention window
+
+`jobs.json` and `queue.json` keep only jobs discovered in the last seven days. A job's age is measured from its `discovered_at` timestamp, which records when Careers Engine stored the job, not when the employer posted it.
+
+The storage layer applies this window every time it reads or writes either file:
+
+- **On load:** jobs older than seven days are left out of the returned records.
+- **On save:** jobs older than seven days are not written, so they disappear from the file the next time it is saved.
+
+Expired jobs are deleted, not archived. A job that expires before it reaches a destination is not published there. This also applies to manually queued opportunities in `queue.json`.
+
+The delivery-history files are not trimmed and keep every published identifier. If a source still lists an expired job, a later ingestion run can store it again as a new job with a new `discovered_at`. A destination that already published it skips it, because its identifier is still in that destination's history.
+
+See [Selecting Unpublished Jobs](/architecture/publishing-pipeline#2-selecting-unpublished-jobs) for how the publishing pipeline uses the same window.
+
 ## Destination-Specific Publication History
 
 Careers Engine maintains separate publication histories for each destination:
