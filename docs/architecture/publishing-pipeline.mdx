@@ -19,7 +19,8 @@ flowchart TD
     B --> C["Load Stored Jobs"]
     C --> D["Load Discord and Telegram Histories"]
 
-    D --> E["Select Unpublished Jobs per Destination"]
+    D --> D2["Keep Jobs From the Last 7 Days, Newest First"]
+    D2 --> E["Select Unpublished Jobs per Destination"]
 
     E --> F["Discord Publisher"]
     E --> G["Telegram Publisher"]
@@ -39,11 +40,12 @@ flowchart TD
 The publishing pipeline follows these steps:
 
 1. Load normalized jobs and the separate delivery histories from persistent storage.
-2. Identify jobs that have not already been published to each destination.
-3. Format eligible jobs for the corresponding destination.
-4. Attempt delivery through the **Discord** and **Telegram** publishers independently.
-5. Record successful deliveries in the corresponding destination history.
-6. Report a failed run if either destination encounters an unrecovered failure.
+2. Keep jobs discovered in the last seven days and sort them newest first.
+3. Identify jobs that have not already been published to each destination.
+4. Format eligible jobs for the corresponding destination.
+5. Attempt delivery through the **Discord** and **Telegram** publishers independently.
+6. Record successful deliveries in the corresponding destination history.
+7. Report a failed run if either destination encounters an unrecovered failure.
 
 A destination does not depend on the other destination's publication history. A job can therefore be eligible for Telegram even if it has already been published to Discord.
 
@@ -81,6 +83,20 @@ flowchart TD
 This check makes repeated publishing runs idempotent under normal operating conditions: jobs already recorded as published are not selected again.
 
 If no unpublished jobs are found, the pipeline exits without sending messages or making unnecessary publication-history changes.
+
+### Freshness and Ordering
+
+Only jobs discovered in the last seven days are candidates for publishing. This matches the [storage retention window](/architecture/storage#seven-day-retention-window), which measures age from each job's `discovered_at` timestamp.
+
+Candidates from `jobs.json` and `queue.json` are sorted by `discovered_at`, newest first. Each destination then takes unpublished jobs from the top of that order, up to `MAX_PUBLISH_PER_RUN` (four by default).
+
+This has three effects:
+
+- **Newest first:** when more jobs are waiting than one run can publish, the most recently discovered jobs go out first and older ones wait for a later run.
+- **Buffer for quiet days:** when ingestion finds nothing new, later runs keep publishing older unpublished jobs from the seven-day window.
+- **Expiry:** a job that is still unpublished to a destination seven days after discovery is no longer selected for it. It returns only if a later ingestion run stores it again as a new job.
+
+Within a single run, each destination publishes at most one job per company, role, and location (compared without regard to letter case or extra spaces), keeping the newest.
 
 ### Publication History
 

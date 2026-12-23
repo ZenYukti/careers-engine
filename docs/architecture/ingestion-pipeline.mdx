@@ -176,6 +176,8 @@ During database synchronization, existing identifiers are used to determine whet
 
 This approach supports idempotent ingestion across repeated runs, provided the identifying fields remain unchanged.
 
+Stored jobs expire seven days after discovery, so this comparison only covers jobs discovered in the last seven days. See [Storage](/architecture/storage#seven-day-retention-window).
+
 The identifier is based on exact field values, however, so equivalent listings with different URLs or inconsistent metadata may still be recognized as different jobs. Semantic cross-source deduplication is a separate concern.
 
 ## 5. Persistence and Data Separation
