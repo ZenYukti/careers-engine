@@ -59,6 +59,8 @@ The employment inference logic is implemented in [`employment.py`](https://githu
 
 The current rules check for internship, new-graduate, apprenticeship, and contract keywords, in that order. If no rule matches, the function defaults to `FULL_TIME`.
 
+The employment type also affects eligibility: the [eligibility filter](/architecture/ingestion-pipeline#3-eligibility-filtering) excludes jobs classified as `Contract`, so ingestion does not store them.
+
 See the [`infer_employment_type()` implementation](https://github.com/ZenYukti/careers-engine/blob/main/src/careers_engine/employment.py#L70) for the exact matching behavior.
 
 ## Extending Employment Rules

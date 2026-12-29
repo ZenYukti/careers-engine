@@ -58,6 +58,8 @@ The storage layer loads existing records, checks incoming jobs against known ide
 
 Each job receives a deterministic SHA-256 identifier derived from its company, role, location, and application URL. This identifier supports duplicate detection across ingestion runs, provided those fields remain unchanged.
 
+When the storage layer writes `jobs.json` or `queue.json`, it keeps only one job per application URL, ignoring surrounding spaces and a trailing slash. It also drops each job's `description` field, so stored records hold job metadata only and published messages do not include a description.
+
 See the [Ingestion Pipeline](/architecture/ingestion-pipeline) for the complete data flow and normalization process.
 
 ## Seven-day retention window

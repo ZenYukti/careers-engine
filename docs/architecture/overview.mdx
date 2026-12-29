@@ -83,7 +83,7 @@ The model also provides a deterministic identifier used when synchronizing jobs 
 
 After source data has been converted into jobs, the pipeline applies eligibility filters.
 
-The current eligibility filter keeps opportunities whose location explicitly indicates India.
+The current eligibility filter keeps technical roles whose location explicitly indicates India. It excludes contract roles and titles that indicate non-technical, senior, or management positions. See [Eligibility Filtering](/architecture/ingestion-pipeline#3-eligibility-filtering) for the full rules.
 
 The filtering layer is separate from source implementations so that eligibility rules can evolve without modifying individual source adapters.
 
