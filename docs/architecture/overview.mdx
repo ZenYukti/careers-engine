@@ -96,7 +96,7 @@ The current deployment uses the `careers-data` repository as the data store.
 The primary datasets include:
 
 - `jobs.json` — collected career opportunities.
-- `history.json` — publishing history used to determine which jobs have already been published.
+- `delivery-history/discord.json` and `delivery-history/telegram.json`: per-destination publishing histories used to determine which jobs have already been published to Discord and Telegram.
 
 Keeping application code and persistent data separate allows the automation workflows to update job data without modifying the source repository.
 
