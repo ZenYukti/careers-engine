@@ -137,19 +137,48 @@ Optional fields allow the pipeline to accommodate differences in the information
 
 Not every listing collected from an upstream source is suitable for the intended audience.
 
-After parsing and normalization, the eligibility filter determines which jobs are retained for storage.
+After parsing and normalization, the eligibility filter determines which jobs are retained for storage. The current policy keeps technical roles in India below senior level and applies these checks in order:
 
-The current policy requires an explicit India location. The filter uses a word-boundary-aware match for `India` rather than a broad substring search.
+1. **Location:** the location must explicitly mention India.
+2. **Employment type:** jobs whose employment type is `Contract` are excluded.
+3. **Excluded titles:** jobs whose title contains a non-technical or senior keyword are excluded.
+4. **Technical titles:** the remaining jobs are kept only if their title names a technical role.
+
+### Location
+
+The filter uses a word-boundary-aware match for `India` rather than a broad substring search.
 
 This distinction matters because a substring match could incorrectly classify locations such as `Indianapolis` or `Indiana` as India-eligible.
 
 The current policy also does not treat generic remote listings or listings explicitly associated with other countries as India-eligible merely because they are remote.
 
+### Role titles
+
+The title checks are case-insensitive keyword matches on the job title.
+
+A title is excluded when it contains a keyword for:
+
+- **Non-technical roles:** medical and clinical, finance (such as investment banking, accounting, tax, and audit), legal, sales, recruiting and HR, marketing, customer success and support, and data annotation or AI tutoring work.
+- **Senior and management roles:** titles such as senior or `Sr`, staff, principal, lead, manager, director, VP, and head of.
+- **Experience levels above entry level:** a level of `II`, `III`, or `IV`, or a standalone digit from 2 to 9, as in `Software Engineer II` or `SDE-2`.
+
+The exclusion check runs before the technical-role check. A title such as `Senior Software Engineer` or `Engineering Manager` is therefore excluded even though it also names a technical role.
+
+A title that passes the exclusion check is kept only if it names a technical role. Examples include software, SDE, SWE, engineer, developer, frontend, backend, full stack, data science and data engineering, machine learning, DevOps, SRE, cloud, security, mobile, QA, embedded, hardware, VLSI, quant, and blockchain roles.
+
+The eligibility rules are defined in code and have no environment variable or configuration setting. To change them, edit the eligibility filter under `filters/` and update its tests.
+
 ```mermaid
 flowchart TD
     A["Normalized Job"] --> B{"Location explicitly identifies India?"}
-    B -->|Yes| C["Retain Job"]
     B -->|No| D["Exclude Job"]
+    B -->|Yes| F{"Contract role?"}
+    F -->|Yes| D
+    F -->|No| G{"Title has a non-technical or senior keyword?"}
+    G -->|Yes| D
+    G -->|No| H{"Title names a technical role?"}
+    H -->|No| D
+    H -->|Yes| C["Retain Job"]
     C --> E["Storage Synchronization"]
 ```
 
@@ -172,7 +201,7 @@ identifier = hashlib.sha256(key.encode()).hexdigest()
 
 The hash serves as a stable fingerprint for a given combination of these fields. It is not used for encryption.
 
-During database synchronization, existing identifiers are used to determine whether a job is already stored. Jobs that are already known are not treated as new records.
+During database synchronization, existing identifiers and application URLs are used to determine whether a job is already stored. A job is treated as already known when its identifier matches a stored job, or when its application URL matches a stored job's URL after surrounding spaces and a trailing slash are removed. Jobs that are already known are not treated as new records.
 
 This approach supports idempotent ingestion across repeated runs, provided the identifying fields remain unchanged.
 
@@ -237,7 +266,7 @@ The ingestion architecture follows several principles:
 
 The ingestion pipeline depends on the availability and structure of upstream sources. Changes to their URLs, schemas, or document layouts may require adapter or parser updates.
 
-Eligibility is currently based on explicit location information, so suitable opportunities with missing or ambiguous locations can be excluded.
+Eligibility is currently based on explicit location information and keyword matches on job titles, so suitable opportunities with missing or ambiguous locations or unusual titles can be excluded.
 
 The current identifier also relies on exact values for four fields; it does not guarantee detection of semantically identical listings with inconsistent metadata.
 

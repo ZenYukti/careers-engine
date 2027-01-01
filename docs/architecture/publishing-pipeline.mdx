@@ -40,7 +40,7 @@ flowchart TD
 The publishing pipeline follows these steps:
 
 1. Load normalized jobs and the separate delivery histories from persistent storage.
-2. Keep jobs discovered in the last seven days and sort them newest first.
+2. Re-check jobs from `jobs.json` against the eligibility filter, then keep jobs discovered in the last seven days and sort them newest first.
 3. Identify jobs that have not already been published to each destination.
 4. Format eligible jobs for the corresponding destination.
 5. Attempt delivery through the **Discord** and **Telegram** publishers independently.
@@ -83,6 +83,10 @@ flowchart TD
 This check makes repeated publishing runs idempotent under normal operating conditions: jobs already recorded as published are not selected again.
 
 If no unpublished jobs are found, the pipeline exits without sending messages or making unnecessary publication-history changes.
+
+### Eligibility Re-check
+
+Before applying the freshness window, the pipeline runs every job from `jobs.json` through the same [eligibility filter](/architecture/ingestion-pipeline#3-eligibility-filtering) that ingestion uses. Jobs stored before a filtering rule changed are therefore not published if they no longer pass it. Manually queued opportunities from `queue.json` skip this check.
 
 ### Freshness and Ordering
 
